@@ -8,7 +8,7 @@ through a built-in simulated node. It is an independent open-source project
 under the MIT licence, and it is not affiliated with any commercial CANopen
 tool.
 
-This wiki describes version 0.5.1. It runs on Windows 10/11, 64 bit.
+This wiki describes version 0.6.0. It runs on Windows 10/11, 64 bit.
 
 ## What it works with
 
@@ -36,6 +36,7 @@ Details are on the page [Adapters](Adapters).
 | [Devices and object dictionary](Devices-and-object-dictionary) | Devices, the EDS library, SDO read and write, file upload and download, the EDS check. |
 | [Network, NMT and emergencies](Network-NMT-and-emergencies) | NMT, node scan, heartbeat, the network overview, emergencies, store and restore parameters, LSS. |
 | [Trace, messages and replay](Trace-messages-and-replay) | The trace, the Messages view, user signals, DBC import, Find signal, log replay. |
+| [J1939](J1939) | Read J1939 traffic (receive only): the decoder, the Trace filters, the J1939 tab, signals by PGN. |
 | [PDO configuration](PDO-configuration) | Read and edit PDOs, the PDO check, DCF save and restore. |
 | [Graph and dashboard](Graph-and-dashboard) | Plot signals over time and show them as large values, bars, dials and lamps. |
 | [Program download](Program-download) | Download a program to a node by CiA 302-3. |

@@ -19,6 +19,47 @@ into their mapped signals.
   End) and it follows again. When Autoscroll is off, the visible rows stay
   in place while new frames arrive.
 - **Continuous logging** to a file is CSV.
+- **Buffer size:** Settings, **Trace**, **Buffer size** sets how many frames
+  the trace keeps in memory: 10 000, 50 000, 100 000, 500 000 or
+  1 000 000 frames. Since 0.6.0 the default is 500 000 frames (before:
+  100 000). A stored setting keeps its value.
+
+### Extended (29-bit) IDs
+
+Since 0.6.0. The identity of a frame is its number and its format. A
+standard and an extended frame with the same number are two different
+messages: two rows in **Messages**, two rows of the Trace in fixed mode, and
+two signals for the Graph, the user signals and **Find signal**.
+
+How an ID is shown:
+
+| Format | Shown as | Example |
+|---|---|---|
+| Standard (11 bit) | 3 hex digits | `123` |
+| Extended (29 bit) | 8 hex digits | `00000123`, `18FEF100` |
+
+How you type an ID: every ID field reads hex. The ID is extended when one of
+these is true:
+
+- the value is above 7FF;
+- you type 8 digits (`00000123`);
+- you type a trailing `x` (`123x`).
+
+An ID of more than 29 bits is an error.
+
+The **Filters** popup of a trace tab has these filters for extended IDs:
+
+| Filter | What it does |
+|---|---|
+| **COB-ID 0x** min .. max | Takes extended IDs too. All standard IDs sort before all extended IDs: `700`..`7FF` holds standard frames only, `18FEF100`..`18FEF1FF` extended frames only. |
+| **Frame format** | Shows all frames, standard only or extended only. |
+| **PGN**, **Source address** | J1939 frames only. See [J1939](J1939). |
+
+By default a 29-bit frame is decoded as J1939 (type `J1939`). With
+Settings, **Connection**, **Extended IDs are** Raw frames, it has type `Ext`.
+An extended frame gets no CANopen meaning. See [J1939](J1939).
+
+The trace files keep the format of each ID, and a log replay reads it back.
 
 ### Save trace
 
@@ -43,6 +84,8 @@ age.
 - **Mute noisy bytes** hides the tint of bytes that change on almost every
   frame.
 - The statistics reset for one row or for all.
+- Since 0.6.0: a standard and an extended frame with the same number are two
+  rows. A J1939 ID shows `PGN n NAME  SA n`. See [J1939](J1939).
 
 ### Bit view
 
@@ -89,6 +132,10 @@ outlines and names in the grid, in the value list beside it (edit, delete),
 in the decoded text of the trace, and as the **User signal** source of the
 Graph. They may overlap the PDO-mapped signals.
 
+Since 0.6.0: for a J1939 message, **Define signal** has **Match the PGN (any
+source address)**, with an optional source address. See
+[J1939](J1939#signals-by-pgn).
+
 ### Import DBC
 
 **Import DBC...** is in the Messages toolbar and in the **File** menu. The
@@ -103,6 +150,8 @@ messages and signals of a DBC file become user signals.
 - The DBC start bit is used as it is (Intel: the least significant bit;
   Motorola: the most significant bit in the DBC bit numbering).
 - The file is read as UTF-8, else as Windows-1252.
+- Since 0.6.0: a DBC file with J1939 messages offers **Match by PGN
+  (J1939)**. See [J1939](J1939#signals-by-pgn).
 - `canoxide-cli dbc info` shows what an import gives.
 
 ### Find similar bits
@@ -145,7 +194,7 @@ Every view works on the replayed frames as on a live bus. Nothing is sent.
 | CANoxide trace CSV | The continuous log and **Save trace...** files. |
 | candump log | For example `(1700000000.123456) can0 181#0102`. |
 | PEAK `.trc` | Versions 1.0 to 2.1, with `$COLUMNS`. |
-| Vector `.asc` | Hex or decimal base, absolute or relative time. |
+| Vector `.asc` | Hex or decimal base, absolute or relative time. An `x` after an ID marks an extended ID. |
 
 - The format is found from the content of the file, not from its name.
 - Records that are no classic CAN frame (CAN FD frames, error frames,

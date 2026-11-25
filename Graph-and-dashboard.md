@@ -33,6 +33,26 @@ Controls:
   column per signal. A cell is empty when that signal has no sample at that
   time.
 
+Since 0.6.0: with **Follow** off, the points older than the time window
+stay visible after a drag or a zoom back, as long as they are in the buffer.
+
+### Buffer size
+
+Settings, **Graph**, **Buffer size** sets how many points the Graph keeps
+for each signal.
+
+| Setting | Value |
+|---|---|
+| Choices | 10 000, 50 000, 100 000, 500 000 or 1 000 000 points per signal (the same choices as the Trace buffer, since 0.6.0) |
+| Default | 500 000 points per signal (since 0.6.0; before: 20 000) |
+| A stored setting | Keeps its value. |
+
+Example: a signal with a new value every 10 ms fills 500 000 points in
+5 000 s, about 83 minutes.
+
+A standard and an extended frame with the same number are two signals
+(since 0.6.0).
+
 The graph signals are saved in `signals.json` in the data folder.
 
 ## Dashboard

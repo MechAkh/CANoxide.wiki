@@ -59,6 +59,46 @@ its options.
 2. Start it. If SmartScreen warns, click **More info**, then
    **Run anyway**.
 
+### Update check
+
+Since 0.6.0, the GUI asks GitHub whether a newer release exists. CANoxide
+never downloads or installs anything.
+
+**When:** at start, at most once a day, and when you click **Help > Check
+for updates...**.
+
+**What is sent:** one HTTPS GET of
+`https://api.github.com/repos/MechAkh/CANoxide/releases/latest`, with the
+headers `User-Agent: CANoxide/<version>` and
+`Accept: application/vnd.github+json`, through the system proxy settings.
+Nothing else is sent: no ID, no settings, no machine or user name, no
+cookie, no logon. No redirect is followed. This is the only network traffic
+of the program.
+
+**When a newer release exists:**
+
+1. An **Update x.y.z** button shows at the right end of the menu bar.
+2. Click it. The window **Update available** shows the two versions
+   (**Available**, **You have**), the release name and its date.
+3. Click one button:
+
+| Button | What it does |
+|---|---|
+| **Open the release page** | Opens the release page in your browser. |
+| **Skip this version** | No notice until a newer version. |
+| **Close** | Closes the window. |
+
+Nothing is downloaded or run.
+
+**Check by hand:** click **Help > Check for updates...**. A check at start
+that fails says nothing.
+
+**Turn it off:** in **Settings**, section **Updates**, clear **Check for
+updates at start**, then click **Save**.
+
+The command-line tool `canoxide-cli` never checks and makes no network
+request.
+
 ## 4. First start with the Simulator
 
 The simulated node answers SDO, sends heartbeat and PDOs, and reacts to NMT

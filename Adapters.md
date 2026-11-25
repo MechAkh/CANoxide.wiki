@@ -36,6 +36,14 @@ driver the app still works (EDS browser, library, simulator).
   it is operational. `--eds file.eds` runs the simulator with the dictionary
   of your device. Each command starts the simulator again; use `shell` for
   several steps.
+- **Extended-ID demo frames (since 0.6.0):** in **Settings**, section
+  **Connection**, tick **Simulator: extended-ID demo frames**. It is off by
+  default and is used on the next Connect. The simulator then also acts as
+  a small J1939 node and sends extended (29-bit) frames with changing data:
+  `0CF00400` (EEC1) every 50 ms, `18FEF100` (CCVS) every 100 ms and
+  `18FEEE00` (ET1) every second from address 0, ET1 every second from
+  address 33, an address claim at the start and a DM1 with two faults by
+  BAM every second. See [J1939](J1939#try-it-without-a-device).
 - **Limits:** one simple node.
 
 ## PEAK PCAN

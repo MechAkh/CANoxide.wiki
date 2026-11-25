@@ -119,3 +119,17 @@ Command line: the `lss` commands, see [Command line](Command-line).
 The **Transmit list** view holds saved raw frames. Each frame is sent once,
 periodically, or on reception of a COB-ID. There are no keyboard triggers.
 The list is saved in `txlist.json` in the data folder.
+
+Extended (29-bit) entries, since 0.6.0:
+
+- **ID 0x** reads hex. A value above 7FF, 8 digits or a trailing `x`
+  (`123x`) makes the entry extended. The **Ext** box makes a small ID
+  extended. An ID that the text makes extended ticks **Ext**.
+- The list shows a standard ID with 3 hex digits and an extended ID with 8.
+- **On receive** (**of COB-ID 0x**) reads the ID in the same way. It waits
+  for the typed ID in its own format: a standard and an extended frame with
+  the same number do not trigger each other.
+- An old `txlist.json` without the extended fields loads as standard
+  entries.
+
+See also [Trace, messages and replay](Trace-messages-and-replay#extended-29-bit-ids).

@@ -66,6 +66,7 @@ optional); sub-indexes and other numbers are decimal or `0x` hex.
 | info | `help [--json]`, `version`, `adapters` |
 | EDS files | `eds info`, `eds objects`, `eds pdos` |
 | DBC files | `dbc info` |
+| J1939 | `j1939 decode-id <id>`: splits a 29-bit ID, no bus (since 0.6.0) |
 | network | `scan`, `info`, `nmt`, `sync`, `send`, `monitor`, `heartbeat set` |
 | objects | `sdo read`, `sdo write`, `od dump`, `watch` |
 | PDOs | `pdo read`, `pdo enable`, `pdo disable`, `pdo set`, `pdo map` |
@@ -77,6 +78,27 @@ optional); sub-indexes and other numbers are decimal or `0x` hex.
 | program download (CiA 302-3) | `program info`, `program download` |
 | drive (CiA 402) | `drive status`, `drive command` |
 | scripting | `shell [--script file]` |
+
+## Extended IDs and J1939
+
+Since 0.6.0. A standard (11-bit) and an extended (29-bit) frame with the
+same number are two different messages.
+
+| Item | What it does |
+|---|---|
+| ID of `send` and `monitor --id` | Hex, `0x` optional. A value above `7FF`, 8 digits (`00000123`) or a trailing `x` (`123x`) is extended. More than 29 bits is a usage error. `send 0x800` sends an extended frame (before 0.6.0: an error). `send --ext` still works. |
+| `monitor --id lo-hi` | Keeps the two formats apart: every standard ID sorts before every extended ID. `--id 180-1FF` holds standard frames only, `--id 18FEF100-18FEF1FF` extended frames only, `--id 0-1FFFFFFF` every frame. |
+| ID in the output | `0x` and 3 hex digits for a standard ID, 8 for an extended ID, with the flag `ext`. |
+| `j1939` object of `monitor` | Each J1939 frame gets the field `j1939` with `pgn`, `name`, `priority`, `sa` and `da`, and the class `j1939`. |
+| `monitor --ext-raw` | Decodes the 29-bit frames as raw frames (type `Ext`) instead of J1939. |
+| `j1939 decode-id <id>` | Splits a 29-bit ID into PGN, name, priority, source and destination address. No bus. |
+
+```
+> canoxide-cli send 18FEF100 "01 02"
+{"command":"send","data":"01 02","dlc":2,"ext":true,"id":"0x18FEF100","ok":true,"period_ms":null,"rtr":false,"sent":1}
+```
+
+The J1939 decoder only receives. See [J1939](J1939).
 
 ## Output and exit codes
 

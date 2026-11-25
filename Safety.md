@@ -15,6 +15,16 @@ This page collects the safety rules of CANoxide in one place.
 - In the command-line tool, the simulator is the default adapter. Nothing
   touches hardware without `--adapter pcan`, `canfox`, `kvaser` or `slcan`.
 
+## Network traffic
+
+Since 0.6.0, the only network traffic of the program is the update check of
+the GUI: one HTTPS GET to GitHub for the latest release, at start (at most
+once a day) and on **Help > Check for updates...**. Nothing else is sent,
+and nothing is downloaded or run. Turn the check at start off in
+**Settings**, section **Updates**: **Check for updates at start**. The
+command-line tool never makes this request. See
+[Getting started](Getting-started#update-check).
+
 ## Listen only
 
 Tick **Listen only** in the connection bar before **Connect**. It opens the

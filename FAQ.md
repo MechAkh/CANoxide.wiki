@@ -73,6 +73,31 @@ No. Connect only opens the channel. Nothing is sent unless you press a
 button or give a command. Tick **Listen only** to disable every send
 control. See [Safety](Safety).
 
+## Does CANoxide use the internet?
+
+Only for the update check of the GUI (since 0.6.0). At start, at most once
+a day, and on **Help > Check for updates...**, it sends one HTTPS GET to
+GitHub for the latest release. Nothing else is sent, and nothing is
+downloaded or installed. Turn the check at start off in **Settings**,
+section **Updates**: **Check for updates at start**. `canoxide-cli` makes no
+network request. See [Getting started](Getting-started#update-check).
+
+## Does CANoxide work with J1939?
+
+Yes, receive only. Since 0.6.0, CANoxide decodes 29-bit frames as J1939:
+PGN, source address, transport protocol, address claim and DM1 faults, in
+the Trace and in a **J1939** tab. It sends no J1939 frame. See
+[J1939](J1939).
+
+## Can I use 29-bit IDs?
+
+Yes, since 0.6.0, everywhere a raw ID is shown or typed: Trace, Messages,
+Graph, user signals, Find signal, the transmit list, the files and the
+command line. Type the ID in hex: a value above 7FF, 8 digits or a trailing
+`x` (`123x`) is extended. A standard and an extended frame with the same
+number are two different messages. See
+[Trace, messages and replay](Trace-messages-and-replay#extended-29-bit-ids).
+
 ## Which log files can I play back?
 
 CANoxide trace CSV, candump logs, PEAK `.trc` (versions 1.0 to 2.1) and
