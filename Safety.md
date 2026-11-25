@@ -1,0 +1,87 @@
+# Safety
+
+This page collects the safety rules of CANoxide in one place.
+
+## What the program sends, and when
+
+- Nothing is sent unless you press a button or give a command.
+- **Connect** only opens the channel.
+- The node scan sends one SDO request at a time.
+- A read also sends: an SDO read sends a request frame. SDO polling of the
+  Graph and the Dashboard runs only while you start it.
+- The SLCAN adapters send `C`, `V`, `S<n>` and `O` (or `L`) when they open,
+  never a CAN frame.
+- A log replay sends nothing.
+- In the command-line tool, the simulator is the default adapter. Nothing
+  touches hardware without `--adapter pcan`, `canfox`, `kvaser` or `slcan`.
+
+## Listen only
+
+Tick **Listen only** in the connection bar before **Connect**. It opens the
+channel in listen-only mode and disables every send control.
+
+| Adapter | How listen-only mode works |
+|---|---|
+| PEAK PCAN | The PCAN channel in listen-only mode. |
+| CANfox | The CANfox net with the silent flag of the Sontheim driver. It is not known whether a CANfox in listen-only mode still acknowledges frames. |
+| Kvaser | The Kvaser channel in the silent driver mode. |
+| SLCAN | The SLCAN channel opened with `L`. What a device that does not know `L` does is not known (the CANable firmware is expected to ignore `L`, so the channel stays closed and nothing is received). |
+
+Command line: `--listen-only` refuses every command that transmits, before
+the adapter is opened.
+
+**Settings** has **Listen-only on start** ("Connect without sending
+anything").
+
+## Actions that change a device
+
+The tool asks before these actions (see the Safety settings).
+
+> **Warning:** LSS and DCF restore change a device. A new node-ID or bit
+> rate can take a device off the bus. A failed PDO change leaves that PDO
+> disabled until it is written again.
+
+> **Warning:** A program download stops the program of the node, and a
+> wrong file can leave it without a working program. Never download to a
+> machine in operation.
+
+> **Warning:** The Drive view can make a motor move.
+
+> **Warning:** **Restore defaults (0x1011)** always asks first. The saved
+> parameters of the node are lost. The defaults are active after a reset
+> node or a power cycle.
+
+> **Warning:** Know what an NMT command does to a running machine. An NMT
+> command to **All nodes** reaches every node.
+
+## The danger buttons
+
+| Where | Control | Protection |
+|---|---|---|
+| Drive (CiA 402) | **Enable operation**, **Write 0x60FF**, **Write 0x607A**, **Write 0x6071** | Locked in the **Motion (danger)** group until "I have checked that the drive can move safely" is ticked. The tick is not saved and is cleared on disconnect and on a node change. |
+| Drive (CiA 402) | **Quick stop**, **Disable voltage** | Always enabled while connected. |
+| Program download | **Download program** | Asks first. |
+| Network | **Restore defaults (0x1011)** | Always asks first. |
+| Emergencies | **Clear error history** | Can ask first (Safety settings). |
+| PDO configuration | **Apply** with an error in the PDO check | Asks first; **Write anyway** writes it. |
+| DCF save / restore | **Restore** | Can ask first (Safety settings). **Dry run** shows what a restore would write. |
+| Command line | `program download`, `drive command enable` | Send nothing without `--yes`. |
+| Command line | `pdo set`, `pdo map` | Stop on a PDO check error unless `--force` is given. |
+
+## What is not tested on hardware
+
+- The PEAK adapter has had only light use on real hardware.
+- The CANfox adapter was tested on one unit only (at 500 kbit/s: the net
+  list, reception and one SDO read).
+- The Kvaser and SLCAN adapters are not tested on hardware at all.
+- Program download and the Drive view are tested on the simulator only.
+
+Try listen-only mode on a bench bus before you rely on the tool on a live
+system.
+
+## LSS
+
+LSS can make a device or the whole network unreachable until it is
+configured again. Activating a new bit timing changes the bit rate of every
+node on the bus. Use LSS only on a bench, with one unconfigured device where
+you can. Try the sequence on the simulator first.
