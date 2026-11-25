@@ -52,10 +52,30 @@ The **Dashboard** view is closed by default. Open it from the **View** menu.
 | Dial | The value on a dial. |
 | Lamp | A lamp. |
 
+You can also add a widget from the bit view of the **Messages** view: the
+**Add to Dashboard** button of a signal. See
+[Trace, messages and replay](Trace-messages-and-replay).
+
+Place and size of a widget (since 0.5.1):
+
+- **Move:** drag the title row of the widget.
+- **Resize:** drag the grip in the bottom-right corner. The smallest size is
+  120 x 90 points, the largest is 800 x 600 points.
+- Place and size snap to a 10-point grid. The grid shows during the drag.
+- The value text, the bar, the dial and the lamp scale with the widget.
+- Widgets may overlap. The widget that you moved, resized or added last is
+  on top.
+- **Arrange** places all widgets in rows that fit the visible width, in
+  their order. Each widget keeps its size.
+- A new widget goes to the first free place.
+- In the edit window, **Size** has the presets Small, Medium and Large. A
+  widget that you resized by hand shows **Custom** with its size.
+
 - **Edit** and **Remove** change or delete a widget.
 - The Dashboard shares its signals with the Graph, so a signal is polled
   once.
 - A value older than 5 poll periods (at least 2 s) is dimmed and shows its
   age.
 - The widgets are saved in `dashboard.json` in the data folder. A data
-  folder without this file starts with an empty dashboard.
+  folder without this file starts with an empty dashboard. A `dashboard.json`
+  of 0.5.0 loads in 0.5.1 with its widgets arranged in rows.

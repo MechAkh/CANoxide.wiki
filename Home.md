@@ -8,7 +8,7 @@ through a built-in simulated node. It is an independent open-source project
 under the MIT licence, and it is not affiliated with any commercial CANopen
 tool.
 
-This wiki describes version 0.5.0. It runs on Windows 10/11, 64 bit.
+This wiki describes version 0.5.1. It runs on Windows 10/11, 64 bit.
 
 ## What it works with
 

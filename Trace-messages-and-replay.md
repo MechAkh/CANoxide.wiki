@@ -58,11 +58,27 @@ Select a row to see:
 
 Select bits and click **Add to Graph** to plot them as raw bits.
 
+Since 0.5.1:
+
+- **Position of the bit view:** four buttons after **Close** show the bit
+  view at the bottom (as before), left, right or top of the table. The
+  choice is saved in the settings.
+- **Shift + click** on a bit extends the selection from its first bit to
+  that bit. **Shift + click** on a `Byte n` label extends it to whole bytes,
+  from the first selected byte to that byte.
+- A user signal that has bits in the selection is marked with a bar in the
+  value list. So you see which defined signals the selected bytes belong to.
+- Each user signal and each mapped PDO signal in the value list has two
+  buttons: **Add to Graph** and **Add to Dashboard**. A signal that the
+  Graph already shows is not added a second time. A **Find signal**
+  candidate that is a defined user signal has the same two buttons.
+
 ## User signals
 
 ### Define a signal
 
 1. In the bit grid, drag over the bits. You can drag across byte borders.
+   Or click the first bit and **Shift + click** the last bit (since 0.5.1).
    **LE** or **BE** sets the byte order of the selection.
 2. Click **Define signal...**.
 3. Enter the name, start bit, length, byte order, type (unsigned, signed or
