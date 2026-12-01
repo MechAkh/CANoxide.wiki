@@ -1,22 +1,30 @@
 # Adapters
 
 Choose the adapter in the connection bar: **Adapter**, then **Channel**
-(for SLCAN: **Port** or **Address**; for a log file: **File**), the
+(for SLCAN: **Port** or **Address**; for SocketCAN: **Interface**; for a
+log file: **File**), the
 bitrate, and **Listen only** if you want it. Then click **Connect**.
 
-Connect only opens the channel. Nothing is sent unless you press a button
+Connect only opens the channel. On Linux, Connect can also set up a
+SocketCAN interface, after the password dialog (see
+[SocketCAN](#socketcan-linux)). Nothing is sent unless you press a button
 or give a command. **Listen only** opens the channel in listen-only mode
 and disables every send control.
 
-| Adapter | Name in the adapter list | Driver | Test state |
-|---|---|---|---|
-| Simulator | **Simulator** | none | built in |
-| PEAK PCAN-USB | **PEAK PCAN** | PEAK driver with `PCANBasic.dll` (64 bit) | only light use on real hardware |
-| ifm CANfox | **CANfox** | Sontheim / ifm CANfox driver (`SIECA164.DLL`, 64 bit) | tested on one unit only |
-| Kvaser | **Kvaser** | Kvaser drivers with CANlib (`canlib32.dll`) | not tested on hardware |
-| SLCAN serial | **SLCAN (serial)** | none | not tested on hardware |
-| SLCAN TCP | **SLCAN (TCP)** | none | not tested on hardware |
-| Log file replay | **Log file (replay)** | none | nothing is sent |
+| Adapter | Name in the adapter list | System | Driver | Test state |
+|---|---|---|---|---|
+| Simulator | **Simulator** | Windows, Linux | none | built in |
+| PEAK PCAN-USB | **PEAK PCAN** | Windows | PEAK driver with `PCANBasic.dll` (64 bit) | only light use on real hardware |
+| ifm CANfox | **CANfox** | Windows | Sontheim / ifm CANfox driver (`SIECA164.DLL`, 64 bit) | tested on one unit only |
+| Kvaser | **Kvaser** | Windows | Kvaser drivers with CANlib (`canlib32.dll`) | not tested on hardware |
+| SLCAN serial | **SLCAN (serial)** | Windows | none | not tested on hardware |
+| SLCAN TCP | **SLCAN (TCP)** | Windows, Linux | none | not tested on hardware |
+| SocketCAN | **SocketCAN** | Linux | the kernel driver of the adapter, or `vcan` | tested on hardware with one PEAK PCAN-USB |
+| Log file replay | **Log file (replay)** | Windows, Linux | none | nothing is sent |
+
+On Linux the adapter list has **Simulator**, **SocketCAN**, **SLCAN (TCP)**
+and **Log file (replay)**. A PEAK, Kvaser or other adapter with a Linux
+kernel driver is used through **SocketCAN**. Windows has no SocketCAN.
 
 No driver file of PEAK, Sontheim or Kvaser is part of CANoxide. Without a
 driver the app still works (EDS browser, library, simulator).
@@ -138,6 +146,116 @@ driver the app still works (EDS browser, library, simulator).
   - the time-outs of a real TCP gateway;
   - whether a gateway closes the connection when the CAN side has a fault.
 
+## SocketCAN (Linux)
+
+**Tested on one adapter only: please report results** (an issue on
+GitHub).
+
+- **Needs:** Linux, and a CAN interface with a kernel driver (`can0`; PEAK,
+  Kvaser and others) or the virtual interface `vcan0`. One backend serves
+  them all.
+- **Interface:** the list shows the CAN interfaces of the system. An
+  interface that is down shows as "(down, not available)". **Connect**
+  brings it up (see **Bit rate**). When CANoxide may not set up the
+  interface, and in the command line, opening it gives an error with the
+  command that brings it up. Command line: `--channel can0` (there is no
+  default).
+- **Bit rate:** for a CAN interface (`can0`) the bit rate box is enabled.
+  When the interface is up, the box shows the bit rate that it runs at.
+  **Connect** reads the state of the interface (no root needed). If the
+  interface is down, or its bit rate or its listen-only mode differs from
+  the connection bar, CANoxide changes it: it takes the interface down,
+  sets the bit rate and listen-only, and brings it up. This needs
+  administrator rights, so the desktop shows its password dialog
+  (`pkexec`, polkit). The status line shows "Waiting for the password
+  dialog: ..." until you answer. If the interface already matches,
+  Connect asks for nothing.
+  - Changing the bit rate takes the interface down for a moment. This
+    affects every program that uses it (`candump` and others).
+  - Cancel or a wrong password: "not authorised: the interface was not
+    changed", with the manual command. Nothing is opened. The same manual
+    command is shown when `pkexec` is not installed.
+  - A bit rate that is not in the list (for example 83.333 kbit/s) is
+    shown beside the box. Connect leaves it as it is unless you pick a bit
+    rate.
+  - The status and the bus load figure use the real bit rate when it is
+    known.
+  - **Settings > Connection > Let CANoxide set up the SocketCAN
+    interface** (Linux only, on by default). Off: CANoxide never asks for
+    the password, and an interface that does not match the connection bar
+    gives an error with the manual command.
+  - Needs `ip` (iproute2) and, for a change, `pkexec` with a polkit agent
+    (standard on Ubuntu, Fedora and other desktops).
+  - You can still set the bit rate yourself (this needs root):
+
+    ```
+    sudo ip link set can0 up type can bitrate 250000
+    ```
+
+  - Command line: `canoxide-cli` never changes an interface and never asks
+    for a password. Without `--bitrate` it uses the interface as it is. A
+    `--bitrate` that differs from the bit rate of a `can` interface is a
+    usage error (exit code 2) that names both bit rates and the manual
+    command.
+- **Try it without hardware:** make a virtual interface. It is gone after
+  a reboot.
+
+  ```
+  sudo modprobe vcan && sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+  ```
+
+  A virtual interface has no bit rate and no mode: the bit rate box is
+  disabled and shows "set by the system", and `--bitrate` has no effect.
+  If `vcan0` is down, Connect only brings it up (with the password
+  dialog). Making `vcan0` is still your command above.
+- **Listen only:** with a CAN interface, **Listen only** sets the real
+  listen-only mode of the controller: it does not acknowledge frames.
+  CANoxide also refuses to send. The command line does not change the
+  mode: with `--listen-only` it sends nothing, but the controller still
+  acknowledges frames unless the interface itself is in listen-only mode.
+  To set the mode by hand:
+
+  ```
+  sudo ip link set can0 down && sudo ip link set can0 type can bitrate 250000 listen-only on && sudo ip link set can0 up
+  ```
+
+- **Status:** OK, Error warning, Error passive, Bus off, from the error
+  frames of the kernel driver.
+- **Known limits:**
+  - Classic CAN only (11 and 29 bit, data and RTR). No CAN FD.
+  - Other programs on the same PC (`candump`) see the frames that CANoxide
+    sends.
+- **Test state on hardware:** tested with one adapter: a PEAK PCAN-USB
+  (kernel driver `peak_usb`, interface `can0`) at 500 kbit/s on Ubuntu
+  26.04, with `canoxide-cli` and the bit rate set by hand. The receive of
+  a live bus worked with no errors. Single frames were sent and
+  acknowledged by the bus, with error counters 0. The read of the
+  interface state was tested on this `can0`.
+- **Test state of the GUI on hardware:** on the same `can0`, on a live
+  bus at 500 kbit/s:
+  - **Connect** with the password dialog of the desktop (`pkexec`);
+  - a real change of the interface by CANoxide: listen-only on and off at
+    500 kbit/s (the interface goes down, is set, and comes up);
+  - Cancel of the dialog leaves the interface unchanged;
+  - Connect on an interface that already matches asks for nothing.
+- **Test state on `vcan0`:** send, receive, time-out, listen only, an SDO
+  upload from the built-in simulator, and `candump` / `cansend` as an
+  independent check. Also the read of the interface state, and the GUI
+  (connect, send, trace).
+- **Automatic tests:** the decision logic of **Connect** and its texts.
+- **Not tested:**
+  - a change of the bit rate itself by CANoxide (only 500 kbit/s was
+    used);
+  - the `--bitrate` mismatch error of the command line on a real
+    interface.
+- **Not tested on hardware:**
+  - the error states and bus off;
+  - an interface that goes down while it is open;
+  - an SDO exchange with a real node over SocketCAN;
+  - any other adapter (Kvaser and others);
+  - other bit rates;
+  - SLCAN over TCP on Linux with a real gateway.
+
 ## Log file (replay)
 
 - **Needs:** a log file. No hardware.
@@ -149,5 +267,7 @@ driver the app still works (EDS browser, library, simulator).
 
 ## Not supported
 
-CAN FD, and adapters other than PEAK, the CANfox, Kvaser, SLCAN and the
-simulator.
+CAN FD, and adapters other than PEAK, the CANfox, Kvaser, SLCAN, SocketCAN
+and the simulator. On Linux: the PEAK, CANfox and Kvaser adapters of the
+Windows list (they need Windows driver DLLs) and SLCAN on a serial port.
+There is no macOS version.

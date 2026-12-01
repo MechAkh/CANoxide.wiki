@@ -5,7 +5,14 @@ This page collects the safety rules of CANoxide in one place.
 ## What the program sends, and when
 
 - Nothing is sent unless you press a button or give a command.
-- **Connect** only opens the channel.
+- **Connect** only opens the channel. On Linux, Connect can also set the
+  bit rate and the listen-only mode of a SocketCAN interface and bring it
+  up, after the password dialog of the desktop. This takes the interface
+  down for a moment and affects every program that uses it. It sends no
+  CAN frame. Without **Listen only** the controller acknowledges the
+  frames of other nodes, and at a wrong bit rate it sends error frames
+  that disturb the bus: check the bit rate before you connect to a live
+  bus. See [Adapters](Adapters#socketcan-linux).
 - The node scan sends one SDO request at a time.
 - A read also sends: an SDO read sends a request frame. SDO polling of the
   Graph and the Dashboard runs only while you start it.
@@ -35,10 +42,13 @@ channel in listen-only mode and disables every send control.
 | PEAK PCAN | The PCAN channel in listen-only mode. |
 | CANfox | The CANfox net with the silent flag of the Sontheim driver. It is not known whether a CANfox in listen-only mode still acknowledges frames. |
 | Kvaser | The Kvaser channel in the silent driver mode. |
+| SocketCAN (Linux) | A `can` interface in the listen-only mode of the controller: it does not acknowledge frames. CANoxide sets the mode at **Connect** (password dialog). Tested on a PEAK PCAN-USB (listen-only on and off at 500 kbit/s). |
 | SLCAN | The SLCAN channel opened with `L`. What a device that does not know `L` does is not known (the CANable firmware is expected to ignore `L`, so the channel stays closed and nothing is received). |
 
 Command line: `--listen-only` refuses every command that transmits, before
-the adapter is opened.
+the adapter is opened. With `--adapter socketcan` the command line does
+not change the mode of the interface: the controller still acknowledges
+frames unless the interface itself is in listen-only mode.
 
 **Settings** has **Listen-only on start** ("Connect without sending
 anything").
@@ -84,6 +94,20 @@ The tool asks before these actions (see the Safety settings).
 - The CANfox adapter was tested on one unit only (at 500 kbit/s: the net
   list, reception and one SDO read).
 - The Kvaser and SLCAN adapters are not tested on hardware at all.
+- SocketCAN (Linux) is tested on one adapter only: a PEAK PCAN-USB (kernel
+  driver `peak_usb`) at 500 kbit/s, with the command-line tool: the
+  receive of a live bus, and the send of single frames, with the bit rate
+  set by hand. With the GUI: **Connect** with the password dialog, and a
+  real change of the interface by CANoxide (listen-only on and off at
+  500 kbit/s); Cancel of the dialog leaves the interface unchanged.
+  Not tested: a change of the bit rate itself by CANoxide (only
+  500 kbit/s was used), and the `--bitrate` mismatch error of the
+  command line on a real interface. Not tested on hardware: the error
+  states and bus off, an
+  interface that goes down while it is open, an SDO exchange with a real
+  node, any other adapter (Kvaser and others), other bit rates, and SLCAN
+  over TCP on Linux with a real gateway. See
+  [Adapters](Adapters#socketcan-linux).
 - Program download and the Drive view are tested on the simulator only.
 
 Try listen-only mode on a bench bus before you rely on the tool on a live

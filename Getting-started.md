@@ -15,10 +15,30 @@ Windows 10/11, 64 bit.
 | `CANoxide.exe` | Portable GUI: copy it anywhere and run it. |
 | `canoxide-cli.exe` | Portable command-line tool. |
 
+### Linux
+
+CANoxide also runs on Linux x86-64. It is developed and tested on Ubuntu
+26.04 (Wayland session); other distributions are not tested. There is no
+macOS version.
+
+Since 0.7.0, the release file
+`CANoxide-<version>-linux-x86_64.tar.gz` holds both programs (`CANoxide`
+and `canoxide-cli`), the licence, the third-party notices and the font
+licences, and `SHA256SUMS-linux.txt` holds its checksum. Unpack it
+and run the programs. There is no installer, no `.deb`, no AppImage and no
+Flatpak. To build from source, see "Build" in the
+[README](https://github.com/MechAkh/CANoxide#build).
+
+The file dialogs use the XDG desktop portal: the desktop needs
+`xdg-desktop-portal`, which Ubuntu, Fedora and other current desktops
+install by default. **Open folder** uses `xdg-open`.
+
 ## 2. Check the download
 
 The files are not code signed. Each release page lists the SHA-256 checksum
 of its files.
+
+On Windows:
 
 1. Open PowerShell in the folder with the downloaded file.
 2. Run this command (use the name of your file):
@@ -30,7 +50,19 @@ of its files.
 3. Compare the result with the checksum on the release page.
 4. Use the file only when the two values are the same.
 
+On Linux, run this command in the folder with the downloaded `tar.gz` and
+`SHA256SUMS-linux.txt`:
+
+```
+sha256sum -c SHA256SUMS-linux.txt
+```
+
+Use the file only when the result is `OK`.
+
 ## 3. Install, or use the portable exe
+
+This section is for Windows. On Linux, unpack the file and start
+`CANoxide` (see [Linux](#linux) above).
 
 ### Installer
 
@@ -62,7 +94,8 @@ its options.
 ### Update check
 
 Since 0.6.0, the GUI asks GitHub whether a newer release exists. CANoxide
-never downloads or installs anything.
+never downloads or installs anything. The update check is Windows only in
+this version; on Linux nothing is asked.
 
 **When:** at start, at most once a day, and when you click **Help > Check
 for updates...**.
@@ -131,24 +164,45 @@ the window.
 
 ## 5. The same with a real adapter
 
-1. Install the driver of your adapter. See [Adapters](Adapters).
-2. Connect the adapter to the PC and to the bench bus.
+1. Install the driver of your adapter. See [Adapters](Adapters). On Linux
+   the adapter needs a kernel driver and is used through **SocketCAN**.
+2. Connect the adapter to the PC and to the bench bus. On Linux, CANoxide
+   can set the bit rate and bring the interface up when you click
+   **Connect** (it asks for your password). You can also do it yourself
+   before you start (this needs root):
+
+   ```
+   sudo ip link set can0 up type can bitrate 250000
+   ```
+
 3. Start CANoxide.
 4. In the connection bar, choose the **Adapter**.
 5. Choose the **Channel** (for an SLCAN adapter: the **Port** or the
-   **Address**).
-6. Choose the bitrate of your bus.
+   **Address**; for SocketCAN: the **Interface**).
+6. Choose the bitrate of your bus. For a SocketCAN interface that is up,
+   the box shows the bit rate that the interface runs at. For `vcan0` the
+   box is disabled and shows "set by the system".
 7. Tick **Listen only**.
-8. Click **Connect**. Open **Trace 1** from the **View** menu and check
-   that the frames of the bus arrive.
+8. Click **Connect**. With SocketCAN, if the interface is down or its bit
+   rate or listen-only mode differs from the connection bar, the desktop
+   shows its password dialog: CANoxide takes the interface down, sets it
+   and brings it up. This affects every program that uses the interface.
+   Open **Trace 1** from the **View** menu and check that the frames of
+   the bus arrive.
 9. When you are sure that the tool may send on this bus, click
    **Disconnect**, clear **Listen only** and click **Connect** again.
 10. Do steps 4 to 10 of the simulator procedure above.
 
 > **Warning:** The PEAK adapter has had only light use on real hardware;
 > the CANfox adapter was tested on one unit only; the Kvaser and SLCAN
-> adapters are not tested on hardware at all. Try listen-only mode on a
-> bench bus before you rely on the tool on a live system.
+> adapters are not tested on hardware at all. On Linux, SocketCAN is tested
+> on one PEAK PCAN-USB at 500 kbit/s, with the command-line tool and with
+> **Connect** in the GUI (the password dialog, listen-only on and off). A
+> change of the bit rate by CANoxide is not tested. With SocketCAN,
+> **Listen only** sets the listen-only mode of the controller; with
+> `canoxide-cli --listen-only` the controller still acknowledges frames
+> (see [Adapters](Adapters#socketcan-linux)). Try listen-only mode on a bench
+> bus before you rely on the tool on a live system.
 
 ## 6. The data folder
 
@@ -158,9 +212,10 @@ All state of the GUI lives in one data folder.
 |---|---|
 | Portable exe | `CANoxide_data\` next to the exe |
 | Installed | `%APPDATA%\CANoxide` |
+| Linux | `$XDG_DATA_HOME/canoxide`, else `~/.local/share/canoxide` |
 
 The installer puts a file `CANoxide.installed` next to the exe. This file
-selects `%APPDATA%\CANoxide`.
+selects `%APPDATA%\CANoxide`. There is no portable mode on Linux.
 
 The folder holds `settings.json`, `devices.json`, `eds\` (copies of the
 added EDS/DCF files), the saved PDO configurations, `layout.json` (the dock
@@ -171,6 +226,9 @@ signals of the Messages view), `txlist.json` (the transmit list) and
 - The **Data folder** page of **Settings** shows where the data is kept.
 - If the folder is not writable, the app shows the error and saves nothing.
 - A broken `devices.json` is kept as `devices.json.bad`.
+- A settings file from the other system loads. An adapter that this system
+  does not have falls back to the **Simulator**; the other settings are
+  kept.
 - The uninstaller does not delete `%APPDATA%\CANoxide` on its own. An
   interactive uninstall asks "Also delete your settings and device
   library?" (default No). A silent uninstall always keeps the data.

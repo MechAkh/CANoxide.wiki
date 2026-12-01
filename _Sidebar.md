@@ -1,4 +1,4 @@
-**CANoxide 0.6.0**
+**CANoxide 0.7.0**
 
 - [Home](Home)
 - [Getting started](Getting-started)

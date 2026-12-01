@@ -2,11 +2,30 @@
 
 ## Which adapters does CANoxide work with?
 
-A PEAK PCAN-USB adapter, an ifm CANfox, a Kvaser interface, an SLCAN device
-(CANable, CANUSB, USBtin, or a gateway over TCP), and the built-in
-simulator. A log file can also be played back as if it were the bus. The
-Kvaser and SLCAN adapters are not tested on hardware yet. See
+On Windows: a PEAK PCAN-USB adapter, an ifm CANfox, a Kvaser interface, an
+SLCAN device (CANable, CANUSB, USBtin, or a gateway over TCP), and the
+built-in simulator. On Linux: SocketCAN (any CAN interface with a kernel
+driver, and `vcan0`), an SLCAN gateway over TCP, and the simulator. On
+both, a log file can also be played back as if it were the bus. The Kvaser
+and SLCAN adapters are not tested on hardware yet. SocketCAN is tested on
+hardware with one PEAK PCAN-USB, with the command-line tool and the GUI. See
 [Adapters](Adapters).
+
+## Does CANoxide run on Linux?
+
+Yes, on Linux x86-64, with the GUI and the command-line tool. It is
+developed and tested on Ubuntu 26.04 (Wayland session); other distributions
+are not tested. No Linux release file exists yet: it comes with the next
+release (`CANoxide-<version>-linux-x86_64.tar.gz`, unpack and run). Until
+then, build from source. A real CAN adapter is used through SocketCAN.
+One adapter is tested on Linux: a PEAK PCAN-USB at 500 kbit/s, with the
+command-line tool (receive, and single frames sent), and with **Connect** in
+the GUI (the password dialog, listen-only on and off). A change of the bit
+rate by CANoxide is not tested. See [Adapters](Adapters#socketcan-linux).
+
+## Does CANoxide run on macOS?
+
+No.
 
 ## I have no device at hand. Can I still try it?
 
@@ -23,6 +42,7 @@ are not built.
 
 - Portable exe: `CANoxide_data\` next to the exe.
 - Installed: `%APPDATA%\CANoxide`.
+- Linux: `$XDG_DATA_HOME/canoxide`, else `~/.local/share/canoxide`.
 
 The **Data folder** page of **Settings** shows the folder. See
 [Getting started](Getting-started#6-the-data-folder).
@@ -43,6 +63,12 @@ The driver of the adapter is not installed, or CANoxide cannot find its DLL.
   in `Sontheim\MT_Api` under Program Files (x86) and Program Files.
 - Kvaser: install the Kvaser drivers with CANlib (`canlib32.dll`).
 - SLCAN needs no driver DLL.
+- On Linux, SocketCAN uses the kernel driver of the adapter. The list
+  shows the CAN interfaces of the system; an interface that is down shows
+  as "(down, not available)". **Connect** brings it up and sets the bit
+  rate, after the password dialog of the desktop (see
+  [Adapters](Adapters#socketcan-linux)). You can also bring it up yourself
+  with `sudo ip link set can0 up type can bitrate 250000`.
 
 Without a driver, the app still works (EDS browser, library, simulator).
 
@@ -67,15 +93,24 @@ Get-FileHash .\CANoxide.exe -Algorithm SHA256
 
 Compare the result with the value on the release page.
 
+On Linux, in the folder with the downloaded `tar.gz`:
+
+```
+sha256sum -c SHA256SUMS-linux.txt
+```
+
 ## Does CANoxide send anything when I connect?
 
 No. Connect only opens the channel. Nothing is sent unless you press a
-button or give a command. Tick **Listen only** to disable every send
+button or give a command. On Linux, Connect can change a SocketCAN
+interface (bit rate, listen-only mode, up) after the password dialog, but
+it sends no CAN frame. Tick **Listen only** to disable every send
 control. See [Safety](Safety).
 
 ## Does CANoxide use the internet?
 
-Only for the update check of the GUI (since 0.6.0). At start, at most once
+Only for the update check of the GUI on Windows (since 0.6.0; on Linux
+nothing is asked in this version). At start, at most once
 a day, and on **Help > Check for updates...**, it sends one HTTPS GET to
 GitHub for the latest release. Nothing else is sent, and nothing is
 downloaded or installed. Turn the check at start off in **Settings**,
@@ -105,14 +140,15 @@ Vector `.asc`. See [Trace, messages and replay](Trace-messages-and-replay).
 
 ## Can I use CANoxide from a script?
 
-Yes. Use `canoxide-cli.exe`. Its output is JSON. See
+Yes. Use `canoxide-cli.exe` (on Linux `canoxide-cli`). Its output is JSON. See
 [Command line](Command-line).
 
 ## How do I report a problem or a test result?
 
 Open an issue on GitHub: <https://github.com/MechAkh/CANoxide/issues>.
-Results with a Kvaser or SLCAN adapter are welcome, because these adapters
-are not tested on hardware.
+Results with a Kvaser or SLCAN adapter, or with a CAN adapter on Linux
+(SocketCAN), are welcome, because these are not tested on hardware or
+tested with one adapter only.
 
 ## How do I report a security problem?
 
@@ -124,5 +160,6 @@ public issue. Only the latest release gets fixes.
 
 MIT. The embedded fonts (Inter, JetBrains Mono) are under the SIL Open Font
 License. The icons are Phosphor icons (MIT). The licences of the Rust crates
-and fonts in the exes are in `THIRD-PARTY-NOTICES.txt`. No driver file of
+and fonts in the exes are in `THIRD-PARTY-NOTICES.txt` (for the Linux
+programs, the `THIRD-PARTY-NOTICES.txt` in the `tar.gz`). No driver file of
 PEAK, Sontheim or Kvaser is part of CANoxide.

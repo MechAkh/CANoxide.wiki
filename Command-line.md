@@ -1,6 +1,6 @@
 # Command line
 
-`canoxide-cli.exe` is a command-line CANopen master for scripts and AI
+`canoxide-cli.exe` (`canoxide-cli` on Linux) is a command-line CANopen master for scripts and AI
 agents. It uses the same library as the GUI: the same SDO client, PDO
 planner, DCF and LSS code, and the same simulator. Every result is one JSON
 object, every error has a kind and an exit code, and the full command table
@@ -29,8 +29,8 @@ optional); sub-indexes and other numbers are decimal or `0x` hex.
 ## Safety in short
 
 - **The simulator is the default.** Without `--adapter pcan`, `canfox`,
-  `kvaser` or `slcan`, every command runs against the built-in simulated
-  node.
+  `kvaser` or `slcan` (on Linux: `socketcan` or `slcan`), every command
+  runs against the built-in simulated node.
 - **`--listen-only` refuses every sending command** with exit code 2 and
   kind `listen_only`, before the adapter is opened. Even an SDO read sends
   a request frame.
@@ -49,7 +49,7 @@ optional); sub-indexes and other numbers are decimal or `0x` hex.
 |---|---|
 | `--adapter sim\|pcan\|canfox\|kvaser\|slcan\|replay` | The adapter. Default: `sim`. |
 | `--channel` | `usb1`..`usb8` (PCAN), a net number (CANfox, default 105), a channel number (Kvaser, default 0), or `COM<n>` / `host:port` (SLCAN, no default). |
-| `--bitrate 10k..1M` | The bit rate. |
+| `--bitrate 10k..1M` | The bit rate. With `socketcan` this program never changes the interface: without `--bitrate` it uses the bit rate of the interface; a `--bitrate` that differs from the bit rate of a `can` interface is a usage error (exit code 2). No effect with `vcan`. |
 | `--node 1..127` | The node. |
 | `--eds file` | The EDS of the node. |
 | `--listen-only` | Refuse every command that transmits. |
@@ -58,6 +58,11 @@ optional); sub-indexes and other numbers are decimal or `0x` hex.
 | `--data-dir dir` | The GUI data folder. |
 | `--device name` | Node-ID, EDS and bit rate from this device of the library (with `--data-dir`). |
 | `--text` | Tables and `key: value` lines instead of JSON. |
+
+On Linux, `--adapter` is `sim|socketcan|slcan|replay`. `--channel` is the
+interface name (`can0`, `vcan0`) for `socketcan`, or `host:port` for
+`slcan`; neither has a default. `--adapter pcan`, `canfox` or `kvaser` and a
+COM port give a usage error. See [Adapters](Adapters#socketcan-linux).
 
 ## Command groups
 
@@ -142,6 +147,20 @@ canoxide-cli --adapter pcan --listen-only monitor --duration 10
 The first line lists the channels and opens none. The second line watches
 the bus for 10 s and sends nothing.
 
+On Linux, with SocketCAN:
+
+```
+canoxide-cli --adapter socketcan adapters
+canoxide-cli --adapter socketcan --channel can0 --listen-only monitor --duration 10
+```
+
+`adapters` also shows the kind, the bit rate and the listen-only mode of
+each interface (`null` when unknown, and for `vcan`). This program never
+changes an interface and never asks for a password. With `--listen-only`
+it sends nothing, but the controller still acknowledges frames unless the
+interface itself is in listen-only mode (see
+[Adapters](Adapters#socketcan-linux)).
+
 ### A multi-step script in one session
 
 `steps.txt`:
@@ -164,5 +183,5 @@ The shell keeps one adapter open, and the simulator keeps its state.
 ## Develop against the simulator first
 
 Develop every script against the simulator. Add `--adapter pcan` (or
-`canfox`, `kvaser`, `slcan`) and `--channel`, `--bitrate`, `--node` only
+`canfox`, `kvaser`, `slcan`; on Linux `socketcan` or `slcan`) and `--channel`, `--bitrate`, `--node` only
 when the script is right.
