@@ -5,7 +5,7 @@ This page collects the safety rules of CANoxide in one place.
 ## What the program sends, and when
 
 - By default, nothing is sent after **Connect** unless you press a button
-  or give a command. After 0.7.0, three options can send by themselves
+  or give a command. Since 0.8.0, three options can send by themselves
   after each Connect; all three are off by default. See
   [Automatic transmit](#automatic-transmit).
 - **Connect** only opens the channel. On Linux, Connect can also set the
@@ -27,7 +27,7 @@ This page collects the safety rules of CANoxide in one place.
 
 ## Automatic transmit
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 Three options send frames by themselves. All three are off by default.
 
@@ -148,7 +148,7 @@ The tool asks before these actions (see the Safety settings).
   over TCP on Linux with a real gateway. See
   [Adapters](Adapters#socketcan-linux).
 - Program download and the Drive view are tested on the simulator only.
-- The functions after 0.7.0 (automatic transmit, node watch, scaling and
+- The functions new in 0.8.0 (automatic transmit, node watch, scaling and
   bits, Read all objects) are tested with the simulator and automatic
   tests only.
 

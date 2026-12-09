@@ -50,7 +50,7 @@ with a time-out (in ms) that you set.
 
 ## Master heartbeat
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 Some devices need the heartbeat of a master on the bus. Use the master
 heartbeat when the documentation of your device asks for one. CANoxide
@@ -87,7 +87,7 @@ node-ID, then clear **Produce** and tick it again.
 
 ## Auto start
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 Some devices come back in pre-operational after a reset or a power cycle.
 Auto start sends NMT Start to such a node when its boot-up or
@@ -118,7 +118,7 @@ Limits:
 
 ## Node watch
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 CANoxide watches the heartbeats of every node that sends them. The node
 watch sends nothing.
@@ -223,7 +223,7 @@ Extended (29-bit) entries, since 0.6.0:
 - An old `txlist.json` without the extended fields loads as standard
   entries.
 
-**On connect** (after 0.7.0): the list has an **On connect** column. Its
+**On connect** (since 0.8.0): the list has an **On connect** column. Its
 box is there for periodic and on-receive entries.
 
 1. Tick **On connect** for an entry.

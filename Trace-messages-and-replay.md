@@ -86,18 +86,18 @@ age.
 - The statistics reset for one row or for all.
 - Since 0.6.0: a standard and an extended frame with the same number are two
   rows. A J1939 ID shows `PGN n NAME  SA n`. See [J1939](J1939).
-- **Stale rows** (after 0.7.0): a row whose newest frame is older than 5
+- **Stale rows** (since 0.8.0): a row whose newest frame is older than 5
   cycle times (at least 2 s) is dimmed, and its age is in the warning
   colour. The rule is the one of the Dashboard. A row with one frame is
   never stale. Nothing is stale while you are not connected or while a
   replay is paused.
-- **After a node scan** (after 0.7.0): the rows of the scan requests
+- **After a node scan** (since 0.8.0): the rows of the scan requests
   (0x601 to 0x67F) to nodes that did not answer are removed when they hold
   nothing but the frame of the scan. The Trace keeps every frame.
 
 ### Filter and Type
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 The filter text is split at spaces. A row must match each term.
 

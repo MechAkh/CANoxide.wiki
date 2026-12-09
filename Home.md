@@ -9,7 +9,7 @@ through a built-in simulated node. It is an independent open-source project
 under the MIT licence, and it is not affiliated with any commercial CANopen
 tool.
 
-This wiki describes version 0.7.0. It runs on Windows 10/11, 64 bit, and
+This wiki describes version 0.8.0. It runs on Windows 10/11, 64 bit, and
 since 0.7.0 on Linux x86-64 (SocketCAN); the pages mark what is for
 Linux.
 

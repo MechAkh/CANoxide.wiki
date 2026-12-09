@@ -38,14 +38,14 @@ stay visible after a drag or a zoom back, as long as they are in the buffer.
 
 The Graph has one Y axis. There is no second Y axis.
 
-**Stale signals** (after 0.7.0): in the signal table, the **Last** value of
+**Stale signals** (since 0.8.0): in the signal table, the **Last** value of
 a signal with no new value for its stale limit is dimmed. The hover text
 says, for example, "no new value for 17 min". The rule is the one of the
 Dashboard (see [Dashboard](#dashboard)).
 
 ### Events
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 The **Events** toggle marks events in the plot. It is off by default, and
 the choice is saved.
@@ -64,7 +64,7 @@ the Trace clears them too. The events are not saved.
 
 ### Cursors
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 1. Click the **Cursors** toggle.
 2. Click in the plot. This places cursor A.

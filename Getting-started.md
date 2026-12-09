@@ -237,7 +237,7 @@ signals of the Messages view), `txlist.json` (the transmit list) and
 
 ### One window per data folder
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 CANoxide opens one window per data folder. A second start with the same
 data folder does not open a second window:

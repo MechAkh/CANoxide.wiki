@@ -48,7 +48,7 @@ The view shows the object tree of the active device, from its EDS or DCF.
 - **Read all** in the row of an object reads all its readable sub-objects.
 - SDO transfers: expedited, segmented and block transfer.
 - A write can ask for confirmation first (Safety settings).
-- **Do not ask again** (after 0.7.0): the question of an SDO write
+- **Do not ask again** (since 0.8.0): the question of an SDO write
   ("Write object") has this box. Tick it and confirm: this turns off
   **Settings > Safety > Confirm before SDO write**. To be asked again, tick
   that setting. The questions of the danger buttons never have this box.
@@ -57,7 +57,7 @@ With an EDS, the trace shows the object names in SDO lines.
 
 ### Live values from PDOs
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 The **Value** column shows the newest value of an object that a PDO of the
 active device carries. The PDO mapping comes from the EDS or from
@@ -68,7 +68,7 @@ An SDO read or write replaces the PDO value until a newer PDO frame comes.
 
 ### Read all objects
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 **Read all objects** in the toolbar reads every readable object of the
 device once by SDO, one after the other. It never writes. It needs a
@@ -87,18 +87,18 @@ Write-only objects and DOMAIN objects are left out.
 The **Manual SDO** box works without an EDS.
 
 1. Enter the index in **Index 0x** (hex) and the sub-index in **Sub**.
-2. Check the **Type**: **raw bytes** or a data type. After 0.7.0, a new
+2. Check the **Type**: **raw bytes** or a data type. Since 0.8.0, a new
    **Index** or **Sub** of an object of the EDS sets the **Type** to the
    type of that object, and the object name shows beside the fields (a long
    name is cut; the full name is on the hover text). A type that you pick
    by hand stays until the next change of **Index** or **Sub**. (In 0.7.0
    the button **Type from EDS** took the type of that entry.)
 3. To write, enter the **Value** (decimal, `0x` hex, or text).
-4. Click **Read** or **Write**. After 0.7.0, you can also press Enter:
+4. Click **Read** or **Write**. Since 0.8.0, you can also press Enter:
    Enter in **Value** writes (with the same checks and question as
    **Write**); Enter in **Index 0x** or **Sub** reads.
 
-**Recent** (after 0.7.0): this menu lists the last 10 different writes of
+**Recent** (since 0.8.0): this menu lists the last 10 different writes of
 the box in this run, newest first, for example
 `0x2001:00 = 12000 (UNSIGNED16)`. The list is not saved. A write that the
 device aborted is listed too.
@@ -118,7 +118,7 @@ object).
 
 ## Scaling, units and bit names
 
-After 0.7.0: not in release 0.7.0; in the next release.
+Since 0.8.0.
 
 You can give an object a factor, an offset, a unit and a name for each bit.
 CANoxide then shows the value as text. It needs a device with an EDS file

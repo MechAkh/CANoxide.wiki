@@ -8,7 +8,7 @@ bitrate, and **Listen only** if you want it. Then click **Connect**.
 Connect only opens the channel. On Linux, Connect can also set up a
 SocketCAN interface, after the password dialog (see
 [SocketCAN](#socketcan-linux)). By default, nothing is sent unless you
-press a button or give a command. After 0.7.0, three options can send
+press a button or give a command. Since 0.8.0, three options can send
 after each Connect (all off by default): see
 [Safety](Safety#automatic-transmit). **Listen only** opens the channel in listen-only mode
 and disables every send control.
@@ -63,7 +63,7 @@ driver the app still works (EDS browser, library, simulator).
   channel list shows "driver not found".
 - **Channel:** PCAN-USB 1..8. The list shows the available channels, and a
   manual choice. Command line: `--channel usb1` to `usb8`.
-- **Channel in use (after 0.7.0):** a channel that another program has
+- **Channel in use (since 0.8.0):** a channel that another program has
   open (for example a first CANoxide window) is listed as "in use by
   another program" and is not available. When every listed channel is in
   use, the hint under the channel box says so, instead of "no available
