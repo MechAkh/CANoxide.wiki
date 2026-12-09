@@ -48,6 +48,97 @@ with a time-out (in ms) that you set.
 2. Click **Set heartbeat**. It writes the producer heartbeat time 0x1017 on
    every known node. It can ask first (Safety settings).
 
+## Master heartbeat
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+Some devices need the heartbeat of a master on the bus. Use the master
+heartbeat when the documentation of your device asks for one. CANoxide
+sends this heartbeat while it is connected. It is off by default.
+
+1. Find the node-ID that the device expects for the master. No device on
+   the bus may use this node-ID.
+2. In the **Network** view, in the row **Master heartbeat**, set the
+   fields:
+
+   | Field | What it sets | Default |
+   |---|---|---|
+   | **Node-ID** | The node-ID of the master, 1 to 127. The COB-ID is `0x700 + node-ID`. | 1 |
+   | **Period** | The time between two heartbeat frames, 10 to 60000 ms. | 500 ms |
+   | **State** | The state byte: Operational (0x05), Pre-operational (0x7F) or Stopped (0x04). | Operational |
+
+3. Tick **Produce**. The status line says, for example, "Master heartbeat
+   on: 0x701 every 500 ms".
+4. Connect, if you are not connected yet.
+
+The first frame goes at once (at **Connect**, or when you turn the
+heartbeat on or change it), then one frame every period. No boot-up frame
+is sent. The status bar shows the **Auto TX** item while the heartbeat
+runs. See [Safety](Safety#automatic-transmit).
+
+The settings are kept. With **Produce** on, the heartbeat starts again at
+each **Connect**. It never runs in listen-only mode or in a log replay, and
+it stops at **Disconnect**.
+
+**The error "Master heartbeat stopped: node-ID n is used by a device":**
+CANoxide received a heartbeat or a boot-up with the same COB-ID. A device on
+the bus uses this node-ID, so the master heartbeat stopped. Choose a free
+node-ID, then clear **Produce** and tick it again.
+
+## Auto start
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+Some devices come back in pre-operational after a reset or a power cycle.
+Auto start sends NMT Start to such a node when its boot-up or
+pre-operational heartbeat is received. It is off by default.
+
+> **Warning:** Auto start starts a node again that went to
+> pre-operational. The node may have gone to pre-operational for a reason.
+> Use Auto start on a bench only.
+
+1. In the **Network** view, enter the node-IDs in **Auto start nodes**
+   (1 to 127, separated by commas, for example `16, 20`). The list can hold
+   nodes that are not seen yet.
+2. Or tick the **Auto start** box of a node in the node table.
+3. Connect, if you are not connected yet.
+
+Each Start is in the trace and in the status line, for example
+"Auto start: NMT Start sent to node 16 (boot-up)".
+
+Limits:
+
+- Auto start sends NMT Start to one node only, never to all nodes.
+- At most one Start per node in 2 s.
+- After 5 Starts in 60 s without an operational heartbeat of the node, the
+  Auto start of that node stops until the next **Connect**. The error text
+  is "Auto start of node n stopped: the node does not stay operational".
+- It never runs in listen-only mode or in a log replay, and it stops at
+  **Disconnect**.
+
+## Node watch
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+CANoxide watches the heartbeats of every node that sends them. The node
+watch sends nothing.
+
+- **Lost:** a node that has sent heartbeats and then sends none for 3
+  heartbeat periods (at least 2 s) shows **Lost** in the node table, in the
+  warning colour, with the time since its last heartbeat. The next
+  heartbeat ends it.
+- **Status bar warning:** these changes give a warning in the status bar:
+  - Operational to Pre-operational or Stopped;
+  - a boot-up;
+  - heartbeat lost;
+  - heartbeat back.
+
+  The warning reads, for example, `Node 16: pre-operational`. With more
+  warnings it adds `+2` (and so on); the hover text lists them. Click the
+  warning to acknowledge all of them.
+- The first heartbeat of a node after **Connect** is not a change.
+- **Connect** and **Disconnect** clear the warnings.
+
 ## Network overview
 
 The overview lists the nodes heard on the bus: state, identity and last
@@ -131,5 +222,17 @@ Extended (29-bit) entries, since 0.6.0:
   the same number do not trigger each other.
 - An old `txlist.json` without the extended fields loads as standard
   entries.
+
+**On connect** (after 0.7.0): the list has an **On connect** column. Its
+box is there for periodic and on-receive entries.
+
+1. Tick **On connect** for an entry.
+2. At each **Connect**, the entry starts as if you had pressed **Start**.
+3. **Disconnect** stops it, as before.
+
+**On connect** is off by default and is saved in `txlist.json`. It never
+starts an entry in listen-only mode or in a log replay. The status bar
+shows the **Auto TX** item while such an entry runs. See
+[Safety](Safety#automatic-transmit).
 
 See also [Trace, messages and replay](Trace-messages-and-replay#extended-29-bit-ids).

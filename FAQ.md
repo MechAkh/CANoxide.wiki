@@ -101,11 +101,54 @@ sha256sum -c SHA256SUMS-linux.txt
 
 ## Does CANoxide send anything when I connect?
 
-No. Connect only opens the channel. Nothing is sent unless you press a
-button or give a command. On Linux, Connect can change a SocketCAN
+Not by default. Connect only opens the channel. By default, nothing is sent
+unless you press a button or give a command. After 0.7.0, three options can
+send after each Connect: the master heartbeat, Auto start and the
+**On connect** entries of the transmit list. All three are off by default,
+and the status bar shows an **Auto TX** item while one of them sends. See
+[Safety](Safety#automatic-transmit). On Linux, Connect can change a SocketCAN
 interface (bit rate, listen-only mode, up) after the password dialog, but
 it sends no CAN frame. Tick **Listen only** to disable every send
 control. See [Safety](Safety).
+
+## My device needs a master heartbeat. How do I send one?
+
+After 0.7.0. In the **Network** view, set the row **Master heartbeat**:
+**Node-ID** (a node-ID that no device uses), **Period** and **State**, then
+tick **Produce**. CANoxide sends the heartbeat while it is connected, not
+in listen-only mode. See
+[Network, NMT and emergencies](Network-NMT-and-emergencies#master-heartbeat).
+
+## My device comes back in Pre-operational after a reboot. Can CANoxide start it again?
+
+Yes, after 0.7.0, with **Auto start**. In the **Network** view, enter the
+node in **Auto start nodes**, or tick its **Auto start** box in the node
+table. CANoxide then sends NMT Start to that node after its boot-up or
+pre-operational heartbeat. Use it on a bench only: the node may have gone
+to pre-operational for a reason. See
+[Network, NMT and emergencies](Network-NMT-and-emergencies#auto-start).
+
+## How do I see a status byte as text?
+
+After 0.7.0. In the **Object dictionary**, select the object and click
+**Scaling and bits...**. Give the bits names and click **Save**. The value
+then shows as, for example, `0x82 = ready | fault`. See
+[Devices and object dictionary](Devices-and-object-dictionary#scaling-units-and-bit-names).
+
+## Why does a second start not open a second window?
+
+After 0.7.0, CANoxide opens one window per data folder. A second start
+brings the open window to the front (Windows) or says "CANoxide is already
+running" (Linux). For two adapters in two windows, tick **Allow more than
+one window** in **Settings**, page **Data folder**, or start CANoxide with
+`--new-instance`. See
+[Getting started](Getting-started#one-window-per-data-folder).
+
+## Why is a row in Messages grey?
+
+After 0.7.0, a row is dimmed when it is stale: its newest frame is older
+than 5 cycle times (at least 2 s). Its age is then in the warning colour.
+See [Trace, messages and replay](Trace-messages-and-replay#messages-view).
 
 ## Does CANoxide use the internet?
 

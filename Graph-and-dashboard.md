@@ -36,6 +36,50 @@ Controls:
 Since 0.6.0: with **Follow** off, the points older than the time window
 stay visible after a drag or a zoom back, as long as they are in the buffer.
 
+The Graph has one Y axis. There is no second Y axis.
+
+**Stale signals** (after 0.7.0): in the signal table, the **Last** value of
+a signal with no new value for its stale limit is dimmed. The hover text
+says, for example, "no new value for 17 min". The rule is the one of the
+Dashboard (see [Dashboard](#dashboard)).
+
+### Events
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+The **Events** toggle marks events in the plot. It is off by default, and
+the choice is saved.
+
+- Each event in view is a thin line with a short label, for example
+  `SDO 2001=12000`, `NMT start 16` or `16 pre-op`. The hover text shows the
+  full text.
+- The events are: node state changes, heartbeat lost and back, NMT commands
+  (by you or by Auto start), SDO writes with the result, EMCYs, **Connect**
+  and **Disconnect**.
+- With more than 200 events in view, the labels are left out.
+- The markers do not change the scaling.
+
+CANoxide keeps the newest 10 000 events with their bus time. **Clear** in
+the Trace clears them too. The events are not saved.
+
+### Cursors
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+1. Click the **Cursors** toggle.
+2. Click in the plot. This places cursor A.
+3. Click again. This places cursor B.
+4. A later click moves the nearer cursor. A drag also moves the nearer
+   cursor.
+
+The readout:
+
+- A line under the plot shows the time of A, the time of B and Δt, for
+  example `Cursor A 12.000 s   Cursor B 14.500 s   Δt 2.500 s`.
+- The signal table gets the columns **At A**, **At B** and **B − A**. A
+  value at a cursor is the newest point at or before the cursor.
+- In Follow mode the cursors keep their time.
+
 ### Buffer size
 
 Settings, **Graph**, **Buffer size** sets how many points the Graph keeps

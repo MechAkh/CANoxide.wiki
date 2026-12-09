@@ -86,6 +86,35 @@ age.
 - The statistics reset for one row or for all.
 - Since 0.6.0: a standard and an extended frame with the same number are two
   rows. A J1939 ID shows `PGN n NAME  SA n`. See [J1939](J1939).
+- **Stale rows** (after 0.7.0): a row whose newest frame is older than 5
+  cycle times (at least 2 s) is dimmed, and its age is in the warning
+  colour. The rule is the one of the Dashboard. A row with one frame is
+  never stale. Nothing is stale while you are not connected or while a
+  replay is paused.
+- **After a node scan** (after 0.7.0): the rows of the scan requests
+  (0x601 to 0x67F) to nodes that did not answer are removed when they hold
+  nothing but the frame of the scan. The Trace keeps every frame.
+
+### Filter and Type
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+The filter text is split at spaces. A row must match each term.
+
+| Term | Shows |
+|---|---|
+| `=701` | Only the COB-ID 701 (hex). |
+| `700-77F` | The COB-IDs from 700 to 77F (hex, both ends included). 29-bit IDs work too. |
+| `TPDO` | The rows whose COB-ID, type or node text has this text in it. |
+| `700-77F 16` | The rows in the range whose text also has `16` in it. |
+
+A term that looks like `=` or a range but is not valid matches nothing. The
+filter text is then red, and the toolbar says "Not a COB-ID or range:"
+with the term.
+
+The **Type** box shows only the rows of one message type, for example
+**TPDO**, **Heartbeat** or **SDO req**. **All types** shows every row. The
+box works together with the filter text.
 
 ### Bit view
 

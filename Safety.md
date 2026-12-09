@@ -4,7 +4,10 @@ This page collects the safety rules of CANoxide in one place.
 
 ## What the program sends, and when
 
-- Nothing is sent unless you press a button or give a command.
+- By default, nothing is sent after **Connect** unless you press a button
+  or give a command. After 0.7.0, three options can send by themselves
+  after each Connect; all three are off by default. See
+  [Automatic transmit](#automatic-transmit).
 - **Connect** only opens the channel. On Linux, Connect can also set the
   bit rate and the listen-only mode of a SocketCAN interface and bring it
   up, after the password dialog of the desktop. This takes the interface
@@ -21,6 +24,42 @@ This page collects the safety rules of CANoxide in one place.
 - A log replay sends nothing.
 - In the command-line tool, the simulator is the default adapter. Nothing
   touches hardware without `--adapter pcan`, `canfox`, `kvaser` or `slcan`.
+
+## Automatic transmit
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+Three options send frames by themselves. All three are off by default.
+
+| Option | Where | What it sends |
+|---|---|---|
+| **Master heartbeat** | **Network** view, **Produce** | The heartbeat `0x700 + node-ID` of a master, every period. See [Master heartbeat](Network-NMT-and-emergencies#master-heartbeat). |
+| **Auto start** | **Network** view, **Auto start nodes** or the **Auto start** box in the node table | NMT Start to a listed node after its boot-up or pre-operational heartbeat. See [Auto start](Network-NMT-and-emergencies#auto-start). |
+| **On connect** | **Transmit list**, the **On connect** box of an entry | The periodic or on-receive entry starts at each Connect. See [Transmit list](Network-NMT-and-emergencies#transmit-list). |
+
+When an option is on:
+
+- It sends after each **Connect**, without a click.
+- It never sends in listen-only mode or in a log replay.
+- It stops at **Disconnect**.
+- While anything sends by itself, the status bar shows an **Auto TX** item
+  in the warning colour, for example `Auto TX: heartbeat 0x701 ·
+  2 periodic · auto start 16`. The hover text lists the entries.
+- With **Connect automatically on start** (Settings) also on, CANoxide
+  sends right after the program starts.
+
+Limits:
+
+- **Auto start** sends at most one Start per node in 2 s. After 5 Starts
+  in 60 s without an operational heartbeat of the node, the Auto start of
+  that node stops until the next Connect. It never sends a Start to all
+  nodes.
+- **Master heartbeat** stops when a heartbeat or a boot-up with the same
+  COB-ID is received: a device uses this node-ID. An error text says so.
+
+> **Warning:** **Auto start** starts a node again that went to
+> pre-operational. The node may have gone to pre-operational for a reason.
+> Use Auto start on a bench only.
 
 ## Network traffic
 
@@ -109,6 +148,9 @@ The tool asks before these actions (see the Safety settings).
   over TCP on Linux with a real gateway. See
   [Adapters](Adapters#socketcan-linux).
 - Program download and the Drive view are tested on the simulator only.
+- The functions after 0.7.0 (automatic transmit, node watch, scaling and
+  bits, Read all objects) are tested with the simulator and automatic
+  tests only.
 
 Try listen-only mode on a bench bus before you rely on the tool on a live
 system.

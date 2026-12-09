@@ -139,7 +139,8 @@ and LSS. You need no hardware.
 
 1. Start CANoxide.
 2. In the connection bar, set **Adapter** to **Simulator**.
-3. Click **Connect**. Connect only opens the channel; nothing is sent.
+3. Click **Connect**. Connect only opens the channel; with the default
+   settings nothing is sent (see [Safety](Safety#automatic-transmit)).
 4. Click **Scan nodes**. The **Network** view opens. The scan reads object
    0x1000 of each node, one node at a time. While the scan runs, the bar
    shows its progress and a **Cancel scan** button.
@@ -233,6 +234,26 @@ signals of the Messages view), `txlist.json` (the transmit list) and
   interactive uninstall asks "Also delete your settings and device
   library?" (default No). A silent uninstall always keeps the data.
 - The command-line tool uses a data folder only when it gets `--data-dir`.
+
+### One window per data folder
+
+After 0.7.0: not in release 0.7.0; in the next release.
+
+CANoxide opens one window per data folder. A second start with the same
+data folder does not open a second window:
+
+- On Windows, it brings the open window to the front and exits. If it
+  cannot find that window, it shows "CANoxide is already running".
+- On Linux, it shows "CANoxide is already running" and exits.
+
+For two adapters in two windows:
+
+- In **Settings**, page **Data folder**, tick **Allow more than one
+  window** (off by default). It is used at the next start.
+- Or start CANoxide with the switch `--new-instance`. It allows a second
+  window for this one start, for example `CANoxide.exe --new-instance`.
+
+The command-line tool does not use this check.
 
 ## Next
 
